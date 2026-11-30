@@ -6,6 +6,9 @@ dotenv.config();
 export default defineConfig({
   testDir: './tests',
 
+  // Fail CI if a test.only is committed, instead of silently running one test.
+  forbidOnly: !!process.env.CI,
+
   timeout: 90000,
 
   expect: {
