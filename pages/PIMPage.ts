@@ -44,7 +44,13 @@ async searchEmployee(firstName: string) {
 }
 
 async verifyEmployeeInSearchResults(firstName: string, lastName: string) {
-  await expect(this.page.getByText(firstName).first()).toBeVisible({ timeout: 10000 });
-  await expect(this.page.getByText(lastName).first()).toBeVisible({ timeout: 10000 });
+  // Look only inside the results table, so the autocomplete dropdown or
+  // other employees with a similar last name can't satisfy the check.
+  // firstName is unique (timestamped), so exactly one record is expected.
+  await expect(this.page.getByText('(1) Record Found')).toBeVisible({ timeout: 10000 });
+
+  const row = this.page.locator('.oxd-table-body .oxd-table-card').filter({ hasText: firstName });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.oxd-table-cell').nth(3)).toHaveText(lastName);
 }
 }
